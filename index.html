@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Integrales por Sustitución</title>
+
+<style>
+body{
+    font-family: Arial;
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 20px;
+    background:#f2f2f2;
+}
+
+input,button{
+    width:100%;
+    padding:10px;
+    font-size:16px;
+    margin-top:10px;
+}
+
+#out{
+    margin-top:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.step{
+    margin:8px 0;
+}
+
+h3{
+    margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>📘 Integrales por Sustitución (Paso a Paso)</h2>
+
+<input id="f" placeholder="Ej: (2x+3)^4 o sin(3x+1) o cos(2x-5)">
+<button onclick="integrar()">Resolver</button>
+
+<div id="out"></div>
+
+<script>
+function integrar(){
+
+    let f = document.getElementById("f").value;
+    let steps = [];
+
+    steps.push(`<div class="card">`);
+    steps.push(`<h3>📌 Integral</h3>`);
+    steps.push(`<div class="step">∫ ${f} dx</div>`);
+    steps.push(`<hr>`);
+
+    let result = "";
+
+    // =========================
+    // CASO: (ax+b)^n
+    // =========================
+    let powerMatch = f.match(/\(?([+-]?\d*)x([+-]\d+)?\)?\^(\d+)/);
+
+    if(powerMatch){
+
+        let a = powerMatch[1];
+        let b = powerMatch[2] || "0";
+        let n = parseInt(powerMatch[3]);
+
+        a = (a===""||a==="+")?1:(a==="-")?-1:parseFloat(a);
+        b = parseFloat(b);
+
+        steps.push(`<div class="step"><b>Paso 1:</b> Sustitución</div>`);
+        steps.push(`<div class="step">u = ${a}x + ${b}</div>`);
+
+        steps.push(`<div class="step"><b>Paso 2:</b> Diferencial</div>`);
+        steps.push(`<div class="step">du = ${a} dx</div>`);
+
+        steps.push(`<div class="step"><b>Paso 3:</b> Cambio de variable</div>`);
+        steps.push(`<div class="step">∫ u^${n} du</div>`);
+
+        let newExp = n + 1;
+
+        steps.push(`<div class="step"><b>Paso 4:</b> Integrar</div>`);
+        steps.push(`<div class="step">u^${newExp} / ${newExp}</div>`);
+
+        steps.push(`<div class="step"><b>Paso 5:</b> Regresar a x</div>`);
+
+        result = `(${a}x+${b})^${newExp} / (${a}·${newExp}) + C`;
+    }
+
+    // =========================
+    // CASO sin(ax+b)
+    // =========================
+    else if(f.includes("sin")){
+
+        let match = f.match(/sin\(([-+]?\d*)x([+-]\d+)?\)/);
+
+        if(match){
+
+            let a = match[1];
+            let b = match[2] || "0";
+
+            a = (a===""||a==="+")?1:(a==="-")?-1:parseFloat(a);
+            b = parseFloat(b);
+
+            steps.push(`<div class="step"><b>Paso 1:</b> Sustitución</div>`);
+            steps.push(`<div class="step">u = ${a}x + ${b}</div>`);
+
+            steps.push(`<div class="step"><b>Paso 2:</b> Diferencial</div>`);
+            steps.push(`<div class="step">du = ${a} dx</div>`);
+
+            steps.push(`<div class="step"><b>Paso 3:</b> Integral base</div>`);
+            steps.push(`<div class="step">∫ sin(u) du = -cos(u)</div>`);
+
+            steps.push(`<div class="step"><b>Paso 4:</b> Regresar a x</div>`);
+
+            result = `-cos(${a}x+${b})/${a} + C`;
+        }
+    }
+
+    // =========================
+    // CASO cos(ax+b)
+    // =========================
+    else if(f.includes("cos")){
+
+        let match = f.match(/cos\(([-+]?\d*)x([+-]\d+)?\)/);
+
+        if(match){
+
+            let a = match[1];
+            let b = match[2] || "0";
+
+            a = (a===""||a==="+")?1:(a==="-")?-1:parseFloat(a);
+            b = parseFloat(b);
+
+            steps.push(`<div class="step"><b>Paso 1:</b> Sustitución</div>`);
+            steps.push(`<div class="step">u = ${a}x + ${b}</div>`);
+
+            steps.push(`<div class="step"><b>Paso 2:</b> Diferencial</div>`);
+            steps.push(`<div class="step">du = ${a} dx</div>`);
+
+            steps.push(`<div class="step"><b>Paso 3:</b> Integral base</div>`);
+            steps.push(`<div class="step">∫ cos(u) du = sin(u)</div>`);
+
+            steps.push(`<div class="step"><b>Paso 4:</b> Regresar a x</div>`);
+
+            result = `sin(${a}x+${b})/${a} + C`;
+        }
+    }
+
+    else{
+        result = "No soportado (solo sustitución básica)";
+        steps.push(`<div class="step">⚠ Solo (ax+b)^n, sin(ax+b), cos(ax+b)</div>`);
+    }
+
+    steps.push(`<hr>`);
+    steps.push(`<h3>📌 Resultado final</h3>`);
+    steps.push(`<div style="font-size:18px"><b>${result}</b></div>`);
+    steps.push(`</div>`);
+
+    document.getElementById("out").innerHTML = steps.join("");
+}
+</script>
+
+</body>
+</html>
